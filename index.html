@@ -84,12 +84,12 @@ h1{max-width:1040px;margin:0 auto 22px;font-size:clamp(48px,8vw,108px);font-weig
 .field input::placeholder,.field textarea::placeholder{color:#9a9d97;opacity:1}
 .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%236b716d' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
 .field textarea{min-height:100px;resize:vertical}
-.field input[type=date]{padding-right:7px}
-.date-input-wrap{position:relative;min-width:0}
-.date-input-wrap input{color:transparent}
-.date-input-wrap .date-placeholder{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:#9a9d97;pointer-events:none;white-space:nowrap;z-index:2;background:var(--white);padding-right:7px}
-.date-input-wrap.has-value input{color:var(--ink)}
-.date-input-wrap.has-value .date-placeholder{display:none}
+.date-input-wrap{position:relative;display:block;width:100%;height:48px;min-width:0;max-width:100%;overflow:hidden;border:1px solid var(--line);background:var(--white)}
+.date-input-wrap:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.date-input-wrap input[type=date]{position:absolute;inset:0;z-index:3;display:block;appearance:auto;-webkit-appearance:auto;width:100%;min-width:0;max-width:100%;height:100%;margin:0;padding:0!important;border:0!important;border-radius:0;background:transparent;opacity:0;cursor:pointer}
+.date-input-wrap .date-placeholder{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;color:#9a9d97;pointer-events:none;white-space:nowrap;z-index:1}
+.date-input-wrap.has-value .date-placeholder{color:var(--ink)}
+.date-input-wrap .date-calendar{position:absolute;right:11px;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;color:var(--muted);pointer-events:none;line-height:0}
 .field-hint{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.45}
 .guest-control{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;min-width:0}
 .guest-control button{height:48px;min-width:0;border:1px solid var(--line);background:var(--surface-alt);color:var(--ink);font-size:21px;line-height:1}
@@ -197,6 +197,9 @@ h1{max-width:1040px;margin:0 auto 22px;font-size:clamp(48px,8vw,108px);font-weig
  .field label{font-size:11px;min-height:15px}
  .field input,.field select,.field textarea{padding:12px 9px}
  .field input,.field select{height:46px}
+ .date-input-wrap{height:46px}
+ .date-input-wrap .date-placeholder{left:9px;font-size:16px}
+ .date-input-wrap .date-calendar{right:9px}
  .field select{padding-right:27px;background-position:right 9px center}
  .guest-control{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}
  .guest-control button{height:46px}
@@ -241,6 +244,9 @@ h1{max-width:1040px;margin:0 auto 22px;font-size:clamp(48px,8vw,108px);font-weig
  .form-grid{column-gap:7px}
  .field label{font-size:10px}
  .field input,.field select{font-size:16px;padding-left:7px;padding-right:7px}
+ .date-input-wrap{height:46px}
+ .date-input-wrap .date-placeholder{left:7px;font-size:15px}
+ .date-input-wrap .date-calendar{right:7px}
  .field select{padding-right:22px;background-position:right 6px center}
  #phone{letter-spacing:-.35px}
  .guest-control{grid-template-columns:28px minmax(0,1fr) 28px;gap:3px}
@@ -322,7 +328,7 @@ h1{max-width:1040px;margin:0 auto 22px;font-size:clamp(48px,8vw,108px);font-weig
                   <option value="">Выберите повод</option><option>Свадьба / никах</option><option>День рождения</option><option>Семейное событие</option><option>Корпоратив</option><option>Другое мероприятие</option>
                 </select>
               </div>
-              <div class="field"><label for="eventDate">Желаемая дата <span class="required">*</span></label><div class="date-input-wrap"><input id="eventDate" name="eventDate" type="date" required><span class="date-placeholder">дд.мм.гггг</span></div><small class="field-hint">Выберите дату мероприятия</small></div>
+              <div class="field"><label for="eventDate">Желаемая дата <span class="required">*</span></label><div class="date-input-wrap"><span class="date-placeholder" id="dateDisplay">дд.мм.гггг</span><span class="date-calendar" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" fill="none"><rect x="2.5" y="4.5" width="15" height="13" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5v4M14 2.5v4M2.5 8h15" stroke="currentColor" stroke-width="1.3"/></svg></span><input id="eventDate" name="eventDate" type="date" aria-label="Выберите желаемую дату мероприятия" required></div><small class="field-hint">Выберите дату мероприятия</small></div>
               <div class="field"><label for="eventTime">Время начала <span class="required">*</span></label><select id="eventTime" name="eventTime" required disabled><option value="">Сначала дату</option></select></div>
               <div class="field"><label for="guests">Количество гостей <span class="required">*</span></label><div class="guest-control"><button type="button" id="guestMinus" aria-label="Уменьшить количество гостей">−</button><input id="guests" name="guests" type="number" min="1" max="450" step="1" inputmode="numeric" placeholder="1" required><button type="button" id="guestPlus" aria-label="Увеличить количество гостей">+</button></div><small class="field-hint">От 1 до 450 человек</small><span class="field-error" id="guestError" aria-live="polite"></span></div>
               <div class="field"><label for="hall">Интересующий зал</label><select id="hall" name="hall"><option value="">Не выбрали</option><option value="Первый зал — до 120 человек">Первый зал — до 120</option><option value="Второй зал — до 450 человек">Второй зал — до 450</option></select><small class="field-hint">Можно выбрать позже</small></div>
@@ -411,7 +417,13 @@ h1{max-width:1040px;margin:0 auto 22px;font-size:clamp(48px,8vw,108px);font-weig
   const today=new Date();
   dateInput.min=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
   const dateWrap=dateInput.closest('.date-input-wrap');
-  const syncDatePlaceholder=()=>dateWrap.classList.toggle('has-value',Boolean(dateInput.value));
+  const dateDisplay=document.getElementById('dateDisplay');
+  const syncDatePlaceholder=()=>{
+    const hasValue=Boolean(dateInput.value);
+    dateWrap.classList.toggle('has-value',hasValue);
+    if(hasValue){const [year,month,day]=dateInput.value.split('-');dateDisplay.textContent=`${day}.${month}.${year}`;}
+    else{dateDisplay.textContent='дд.мм.гггг';}
+  };
   dateInput.addEventListener('input',syncDatePlaceholder);
   function localDateString(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
   function formatDate(value){
